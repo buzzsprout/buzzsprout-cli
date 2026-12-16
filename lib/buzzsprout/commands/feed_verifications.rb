@@ -6,7 +6,7 @@ module Buzzsprout
       USAGE = 'buzzsprout feed-verifications [command] [flags]'
       HELP_PAGE = {
         summary: 'Manage podcast feed verification tags.',
-        usage: 'buzzsprout feed-verifications <command> [id]',
+        usage: 'buzzsprout feed-verifications <command> [podcast_id] [id]',
         aliases: %w[feed-verifications feed_verifications],
         commands: [
           ['list', 'List verification tags (default)'],

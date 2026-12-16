@@ -6,7 +6,7 @@ module Buzzsprout
       USAGE = 'buzzsprout fan-mail [command] [flags]'
       HELP_PAGE = {
         summary: 'Read and moderate podcast fan mail.',
-        usage: 'buzzsprout fan-mail <command> [id]',
+        usage: 'buzzsprout fan-mail <command> [podcast_id] [id]',
         aliases: %w[fan-mail fan_mail],
         commands: [
           ['list', 'List fan mail (default)'],
@@ -18,7 +18,7 @@ module Buzzsprout
         ],
         examples: [
           'buzzsprout fan-mail',
-          'buzzsprout fan-mail publish 42'
+          'buzzsprout fan-mail publish 10 42'
         ]
       }.freeze
 
@@ -88,7 +88,7 @@ module Buzzsprout
       HELP_WHEN_BARE = true
       HELP_PAGE = {
         summary: 'Manage dynamic insertion points on an episode.',
-        usage: 'buzzsprout insertion-points <command> <episode_id> [id]',
+        usage: 'buzzsprout insertion-points <command> <podcast_id> <episode_id> [id]',
         aliases: %w[insertion-points insertion_points],
         commands: [
           ['list', 'List insertion points'],
@@ -97,8 +97,8 @@ module Buzzsprout
           ['delete', 'Delete an insertion point']
         ],
         examples: [
-          'buzzsprout insertion-points list 788881',
-          'buzzsprout insertion-points create 788881 --seconds 30'
+          'buzzsprout insertion-points list 10 788881',
+          'buzzsprout insertion-points create 10 788881 --seconds 30'
         ]
       }.freeze
 
@@ -162,16 +162,16 @@ module Buzzsprout
       HELP_WHEN_BARE = true
       HELP_PAGE = {
         summary: 'Create or inspect an episode soundbite.',
-        usage: 'buzzsprout soundbites <command> <episode_id>',
+        usage: 'buzzsprout soundbites <command> <podcast_id> <episode_id>',
         aliases: %w[soundbites soundbite],
         commands: [
           ['show', 'Show the soundbite'],
-          ['create', 'Create a soundbite'],
+          ['create', 'Create a soundbite (--start-time and --duration in seconds)'],
           ['delete', 'Delete the soundbite']
         ],
         examples: [
-          'buzzsprout soundbites show 788881',
-          'buzzsprout soundbites create 788881 --start-time 00:01:00 --duration 30'
+          'buzzsprout soundbites show 10 788881',
+          'buzzsprout soundbites create 10 788881 --start-time 60 --duration 30'
         ]
       }.freeze
 

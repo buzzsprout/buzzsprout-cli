@@ -6,22 +6,25 @@ module Buzzsprout
       USAGE = 'buzzsprout brand-affiliations [command] [flags]'
       HELP_PAGE = {
         summary: 'Manage brand affiliations for a podcast.',
-        usage: 'buzzsprout brand-affiliations <command> [id]',
+        usage: 'buzzsprout brand-affiliations <command> [podcast_id] [id]',
         aliases: %w[brand-affiliations brand_affiliations brands],
         commands: [
           ['list', 'List affiliations (default)'],
           ['show', 'Show one affiliation'],
-          ['create', 'Create an affiliation (--headline)'],
-          ['update', 'Update an affiliation'],
+          ['create', 'Create an affiliation (--headline, optional --file IMAGE, 100 bytes to 15 MB)'],
+          ['update', 'Update an affiliation (optional --file IMAGE, 100 bytes to 15 MB)'],
           ['delete', 'Delete an affiliation'],
           ['assign', 'Assign an affiliation to an episode'],
           ['unassign', 'Unassign an affiliation from an episode']
         ],
         examples: [
           'buzzsprout brand-affiliations',
-          'buzzsprout brand-affiliations create --headline "Sponsor"'
+          'buzzsprout brand-affiliations create --headline "Sponsor"',
+          'buzzsprout brand-affiliations update 10 5 --file ./logo.png'
         ]
       }.freeze
+      FILE_FLAG_HINT = 'Use --file PATH for brand affiliation artwork.'
+      ARTWORK_BYTES = (100..15_000_000).freeze
 
       def run
         verb = @args.shift || 'list'
@@ -55,7 +58,7 @@ module Buzzsprout
         body = @options.merge_body
         raise 'headline is required' if body['headline'].to_s.empty?
 
-        data = client.post("/#{podcast_id}/brand_affiliations", body: body)
+        data = write_affiliation(:post, "/#{podcast_id}/brand_affiliations", body)
         output(data) { @io.puts "Created brand affiliation #{data && data['id']}" }
         0
       end
@@ -63,9 +66,30 @@ module Buzzsprout
       def update
         podcast_id = podcast_id_from_args!
         id = shift_id!('id')
-        data = client.patch("/#{podcast_id}/brand_affiliations/#{id}", body: @options.merge_body)
+        data = write_affiliation(:patch, "/#{podcast_id}/brand_affiliations/#{id}", @options.merge_body)
         output(data) { @io.puts "Updated brand affiliation #{id}" }
         0
+      end
+
+      def write_affiliation(method, path, body)
+        # The API reads a string `artwork` as an uploaded file id and fails after saving the record.
+        raise FILE_FLAG_HINT if body['artwork'].is_a?(String)
+        return client.public_send(method, path, body: body) if @options.file.nil?
+
+        artwork = image_part(@options.file, label: 'Artwork')
+        raise 'Artwork must be 100 bytes to 15 MB.' unless ARTWORK_BYTES.cover?(artwork[:data].bytesize)
+
+        data = client.public_send(method, path, multipart: body.merge('artwork' => artwork))
+        warn_missing_artwork(data)
+        data
+      end
+
+      # The API saves the affiliation even when it rejects the image, and reports no error.
+      def warn_missing_artwork(data)
+        return unless data.is_a?(Hash) && data.key?('artwork_url') && data['artwork_url'].nil?
+
+        @err.puts 'Warning: the API saved the brand affiliation but did not attach the artwork. ' \
+                  'Check that the file is a valid PNG, JPEG, GIF, or WebP image.'
       end
 
       def delete

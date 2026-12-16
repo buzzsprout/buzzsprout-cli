@@ -41,7 +41,7 @@ curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/contributors" \
   -d '{"name":"Guest Star","role":"Guest","url":"https://example.com"}'
 ```
 
-Roles: `Host`, `Co-Host`, `Producer`, `Editor`, `Guest` (case-insensitive on write). `bio` is HTML, 1000-character limit including tags.
+Standard roles: `Host`, `Co-Host`, `Producer`, `Editor`, `Guest` (case-insensitive on write). Other role names are accepted too. They come back as a lowercase slug (`"Sound Designer"` becomes `"sound-designer"`) and are listed after the standard roles. `bio` is HTML, 1000-character limit including tags.
 
 Create or update with a headshot using multipart form data and the `headshot_file` file field. PNG, JPEG, and WebP images up to 15 MB are accepted. Contributor responses include `headshot_url` (or null when absent).
 

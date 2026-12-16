@@ -104,4 +104,24 @@ class ClientTest < Buzzsprout::Test
     refute headers.key?('Authorization')
     assert_equal "BuzzsproutCLI/#{Buzzsprout::VERSION}", headers['User-Agent']
   end
+
+  def test_429_without_retry_after_waits_past_a_60_second_window
+    responses = Array.new(5) { Buzzsprout.raw(status: 429, body: 'slow down') } + [Buzzsprout.raw(status: 200, body: [])]
+    transport = Buzzsprout::StubTransport.new(*responses)
+    client = Buzzsprout::Client.new(token: 'abc', transport: transport)
+    waits = []
+    client.define_singleton_method(:sleep) { |seconds| waits << seconds }
+    assert_equal [], client.get('/podcasts')
+    assert_equal 6, transport.requests.size
+    assert_operator waits.first(4).sum, :>=, 60
+  end
+
+  def test_5xx_get_backoff_is_unchanged
+    transport = Buzzsprout::StubTransport.new(Buzzsprout.raw(status: 503, body: ''), Buzzsprout.raw(status: 200, body: []))
+    client = Buzzsprout::Client.new(token: 'abc', transport: transport)
+    waits = []
+    client.define_singleton_method(:sleep) { |seconds| waits << seconds }
+    client.get('/podcasts')
+    assert_equal [2], waits
+  end
 end

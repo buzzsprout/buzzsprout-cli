@@ -19,6 +19,8 @@ Replace an episode's chapter list in one request. There is no single-chapter cre
 
 Send `{ "chapters": [...] }` or a raw array. Omitting the array or sending another type → `422` without changing existing chapters.
 
+PUT deletes every non-ad chapter and recreates the list: **chapter images are lost** (the API can't read or set them) and **every chapter gets a new `id`**. If chapters have images, tell the user and suggest editing them in Buzzsprout instead. Ad chapters aren't returned and are kept.
+
 `start_time` may be `HH:MM:SS`, `MM:SS`, or seconds. `url` and `link` are both accepted on write; the response always uses `url`.
 
 ## Auth headers

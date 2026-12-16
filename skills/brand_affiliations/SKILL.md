@@ -19,7 +19,7 @@ Sponsor and affiliate links for a podcast. Create on the show, then assign to ep
 - `POST /api/:podcast_id/episodes/:episode_id/brand_affiliations` with `{ "brand_affiliation_id": 123 }`
 - `DELETE /api/:podcast_id/episodes/:episode_id/brand_affiliations/:id`
 
-Deleting an affiliation removes it from **every** episode. `artwork` is an optional image file on create/update (multipart).
+Deleting an affiliation removes it from **every** episode. `artwork` is an optional image file on create/update (multipart). The CLI sends `--file PATH` as `artwork`.
 
 ## Auth headers
 
@@ -47,6 +47,7 @@ Missing `headline` → `422` / `param: "headline"`.
 
 ```bash
 buzzsprout brand-affiliations list 10
-buzzsprout brand-affiliations create 10 --headline Acme --url https://acme.example
+buzzsprout brand-affiliations create 10 --headline Acme --url https://acme.example --file ./acme.png
+buzzsprout brand-affiliations update 10 45 --file ./acme.png
 buzzsprout brand-affiliations assign 10 788881 45
 ```

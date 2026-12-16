@@ -10,6 +10,7 @@ module Buzzsprout
       def run
         return group_help if take_help_flag! || show_bare_help?
 
+        reject_episode_file_flags! unless reads_episode_files?
         super
       end
     end
@@ -180,8 +181,41 @@ module Buzzsprout
         URI.encode_www_form_component(value.to_s)
       end
 
+      IMAGE_TYPES = {
+        '.png' => 'image/png', '.jpg' => 'image/jpeg', '.jpeg' => 'image/jpeg',
+        '.gif' => 'image/gif', '.webp' => 'image/webp'
+      }.freeze
+
+      # A multipart file part for an image on disk.
+      def image_part(path, label: 'Image')
+        raise "Provide a file path for #{label.downcase}" if path.to_s.empty?
+        raise "File not found: #{path}" unless File.file?(path)
+
+        content_type = IMAGE_TYPES[File.extname(path).downcase]
+        raise "#{label} must be a PNG, JPEG, GIF, or WebP file" unless content_type
+
+        { filename: File.basename(path), content_type: content_type, data: File.binread(path) }
+      end
+
       def confirm_empty_delete
         true
+      end
+
+      def reads_episode_files?
+        false
+      end
+
+      # --artwork-file and --video-thumbnail-file parse for every command, but only
+      # episodes create and update send them. Refuse them elsewhere instead of dropping them.
+      def reject_episode_file_flags!
+        flags = []
+        flags << '--artwork-file' if @options.artwork_file
+        flags << '--video-thumbnail-file' if @options.video_thumbnail_file
+        return if flags.empty?
+
+        verb = flags.size == 1 ? 'works' : 'work'
+        hint = self.class.const_defined?(:FILE_FLAG_HINT) ? " #{self.class::FILE_FLAG_HINT}" : ''
+        raise "#{flags.join(' and ')} #{verb} only with episodes create and update.#{hint}"
       end
     end
   end

@@ -10,7 +10,9 @@ module Buzzsprout
       DATE_TOKEN = /\A(\d{4}-\d{2}-\d{2}|today|yesterday)\z/i
       HELP_PAGE = {
         name: 'downloads',
-        summary: 'Show download totals for one day (podcast or episode).',
+        summary: 'Show downloads for one day. For a podcast: totals per episode. For an episode: one line per ' \
+                 'download, 100 per page by default (use --page and --per-page for more). Dates are in the podcast ' \
+                 'time zone; today and yesterday use this computer\'s date, which can differ from the podcast\'s.',
         usage: [
           'buzzsprout downloads today|yesterday|YYYY-MM-DD',
           'buzzsprout episode <id> downloads today|yesterday|YYYY-MM-DD'
@@ -108,6 +110,12 @@ module Buzzsprout
           rows = data.is_a?(Hash) ? data.dig('episodes', 0, 'downloads') : nil
           Array(rows).each do |row|
             @io.puts [row['app'], row['device'], row['city'], row['region'], row['country_code'], row['media_type']].compact.join('  •  ')
+          end
+          pagination = data.is_a?(Hash) ? data['pagination'] : nil
+          page = pagination.is_a?(Hash) ? pagination['page'] : nil
+          @io.puts page ? "#{Array(rows).size} downloads on page #{page}." : "#{Array(rows).size} downloads."
+          if pagination.is_a?(Hash) && pagination['has_more']
+            @io.puts "More: --page #{pagination['next_page'] || (page.to_i + 1)}"
           end
         end
         0

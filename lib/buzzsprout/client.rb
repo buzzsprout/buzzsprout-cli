@@ -11,6 +11,9 @@ module Buzzsprout
   class Client
     USER_AGENT = "BuzzsproutCLI/#{VERSION}"
     MAX_RETRIES = 5
+    # The API limits requests in a fixed 60 second window and sends no Retry-After header.
+    # These waits add up to more than 60 seconds, so the last retries land in a new window.
+    RATE_LIMIT_WAITS = [5, 10, 15, 30, 30].freeze
     OPEN_TIMEOUT = 15
     READ_TIMEOUT = 60
 
@@ -86,6 +89,7 @@ module Buzzsprout
 
     def request(method, path, body: nil, query: {}, headers: {}, use_etag: false, multipart: nil)
       uri = build_uri(path, query)
+      multipart = multipart_fields(multipart) if multipart
 
       if @dry_run
         print_dry_run(method, uri, body, multipart)
@@ -232,8 +236,24 @@ module Buzzsprout
     def backoff_seconds(raw, retries)
       retry_after = raw.headers['retry-after']
       return retry_after.to_f if retry_after.to_s =~ /\A\d+(\.\d+)?\z/
+      return RATE_LIMIT_WAITS.fetch(retries - 1, RATE_LIMIT_WAITS.last) if raw.status == 429
 
       [2**retries, 16].min
+    end
+
+    # Multipart can't send null, arrays, or objects. Send nil as an empty field, which the
+    # API treats like null, and refuse the others.
+    def multipart_fields(parts)
+      parts.each_with_object({}) do |(name, value), fields|
+        value = '' if value.nil?
+
+        file = value.is_a?(Hash) && value[:filename]
+        if !file && (value.is_a?(Hash) || value.is_a?(Array))
+          raise ArgumentError, "#{name} must be a string, number, or boolean when uploading a file"
+        end
+
+        fields[name] = value
+      end
     end
 
     def print_dry_run(method, uri, body, multipart)

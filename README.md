@@ -165,7 +165,10 @@ buzzsprout podcast use
 buzzsprout podcast use 10
 buzzsprout podcasts show 10
 buzzsprout podcasts update 10 --title "Life Empowerment"
+buzzsprout podcasts update 10 --artwork-url https://example.com/cover.jpg
 ```
+
+The API ignores fields it doesn't accept, so the CLI warns about them and stops if none are left.
 
 ### Episodes
 
@@ -176,6 +179,8 @@ buzzsprout episodes show 10 788881
 buzzsprout episodes create 10 --title "My episode" --private
 buzzsprout episodes publish 10 788881
 buzzsprout episodes unpublish 10 788881
+buzzsprout episodes update 10 788881 --artwork-file ./cover.jpg
+buzzsprout episodes update 10 788881 --video-thumbnail-file ./poster.jpg
 ```
 
 ### Uploads
@@ -190,7 +195,7 @@ That runs start → PUT bytes (no API token on the storage URL) → complete.
 
 ### Downloads
 
-Date is required (no default). `today` and `yesterday` are local calendar dates; `stats` is an alias.
+Date is required (no default). Dates are podcast-local calendar dates. `today` and `yesterday` use your computer's date, which can be a day off from the podcast's time zone; pass `YYYY-MM-DD` when that matters. `stats` is an alias.
 
 ```bash
 buzzsprout downloads today
@@ -201,10 +206,18 @@ buzzsprout episode 788881 downloads yesterday
 buzzsprout episode 788881 downloads 2026-09-01
 ```
 
+### Team
+
+Team commands need an API token login, admin or owner access, and a paid plan. The API refuses OAuth tokens for team management, so with the default browser login every team command fails. Log in with your token from **Profile → API** first, or set `BUZZSPROUT_API_TOKEN` for the command:
+
+```bash
+buzzsprout login --api-token
+buzzsprout team list 10
+```
+
 ### Everything else
 
 ```bash
-buzzsprout team list 10
 buzzsprout contributors list 10
 buzzsprout brand-affiliations list 10
 buzzsprout chapters list 10 788881
@@ -212,13 +225,15 @@ buzzsprout transcripts show 10 788881
 buzzsprout listings
 buzzsprout listings Apple url
 buzzsprout listings Apple status
-buzzsprout listings submit-all
+buzzsprout listings submit-all   # every remaining one-click directory; it can't pick one
 buzzsprout podrolls list 10
 buzzsprout feed-verifications list 10
 buzzsprout fan-mail list 10
 buzzsprout insertion-points list 10 788881
 buzzsprout soundbites show 10 788881
 ```
+
+`listings submit-all` includes Amazon Music and iHeartRadio. Submitting to them means accepting their terms.
 
 `buzzsprout help` prints the full map. `--dry-run` prints the HTTP request without sending it (useful without live credentials).
 

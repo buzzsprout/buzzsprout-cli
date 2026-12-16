@@ -66,9 +66,10 @@ Extensionless paths are canonical; `.json` is also accepted by the API.
 
 ## Rate limits and caching
 
-- 60 requests per minute per token. `429` is retried with exponential backoff (or `Retry-After`).
+- 60 requests per minute per token, counted separately for each group of endpoints (episodes, chapters, downloads, …). A `429` has no `Retry-After` header and its body is `{"error": "Rate limit exceeded. Try again later."}` (a plain string, not the usual error object). The CLI waits and retries a `429` for up to about 90 seconds, which covers the reset.
 - Store `ETag` and send `If-None-Match` on repeat GETs. `304` means use the cached body.
 - Retry transient `5xx` on GET. Do not retry validation (`4xx` other than `429`) unchanged.
+- If the podcast's subscription is suspended, reads still work, but these writes return `403` with `code: "suspended"`: podcast and episode updates, chapters, transcripts, insertion points, soundbite creation, and listing submission. Creating an episode returns `400` with "Unable to upload new episodes to this subscription." Tell the user to fix billing in Buzzsprout, and don't retry.
 
 ## Publish workflow
 

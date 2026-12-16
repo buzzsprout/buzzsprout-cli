@@ -6,7 +6,7 @@ module Buzzsprout
       USAGE = 'buzzsprout podrolls [command] [flags]'
       HELP_PAGE = {
         summary: 'Manage a podcast podroll.',
-        usage: 'buzzsprout podrolls <command> [id]',
+        usage: 'buzzsprout podrolls <command> [podcast_id] [id]',
         aliases: %w[podrolls],
         commands: [
           ['list', 'List podroll entries (default)'],

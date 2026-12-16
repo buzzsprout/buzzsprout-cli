@@ -45,7 +45,9 @@ curl -sS -X PATCH "https://www.buzzsprout.com/api/podcasts/PODCAST_ID" \
   -d '{"title":"Life Empowerment","category":"Arts :: Books"}'
 ```
 
-Writable fields: `title`, `description`, `keywords`, `author`, `explicit`, `language`, `timezone`, `website_address`, `contact_email`, `category`, `category2`, `category3`. Write a category as `"Main :: Sub"`. `rss_url` and `website_url` are read-only.
+Writable fields: `title`, `description`, `keywords`, `author`, `explicit`, `language`, `timezone`, `website_address`, `contact_email`, `category`, `category2`, `category3`, `artwork_url`. Write a category as `"Main :: Sub"`. Send `null` or `""` to clear `category2` or `category3`. `rss_url` and `website_url` are read-only. The API ignores any other field without an error (for example `artwork`), so the CLI warns about ignored fields and refuses an update with none it accepts. New artwork is processed after the update returns, so the response can still show the old `artwork_url`.
+
+Changing `timezone` doesn't move past download dates; only later downloads use the new time zone.
 
 ## CLI
 
@@ -53,5 +55,6 @@ Writable fields: `title`, `description`, `keywords`, `author`, `explicit`, `lang
 buzzsprout podcasts
 buzzsprout podcasts show 10
 buzzsprout podcasts update 10 --title "Life Empowerment"
+buzzsprout podcasts update 10 --artwork-url https://example.com/cover.jpg
 buzzsprout podcast use 10
 ```

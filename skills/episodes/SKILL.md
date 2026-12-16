@@ -42,11 +42,13 @@ curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes" \
   -d '{"title":"Too many or too few?","private":true,"episode_number":6}'
 ```
 
-Write fields: `title`, `description`, `artist`, `tags` (comma-separated string), `published_at` (include timezone offset), `season_number`, `episode_number`, `episode_type` (`full`|`trailer`|`bonus`), `explicit`, `private`, `custom_url`. Artwork: `artwork_url` or multipart `artwork_file`.
+Write fields: `title`, `description`, `artist`, `tags` (comma-separated string), `published_at` (include timezone offset), `season_number`, `episode_number`, `episode_type` (`full`|`trailer`|`bonus`), `explicit`, `private`, `custom_url`. Artwork: `artwork_url` or multipart `artwork_file`. Video poster (16:9, video plans): multipart `video_thumbnail_file`.
+
+New episodes default to `explicit: false`. On update, `explicit` changes only when the request sends it. Sending `null` or `""` sets it to `false`.
 
 Legacy `audio_url` / `audio_file` still work; new work should use the upload endpoints.
 
-Create/update use a **legacy error format** (field hashes, HTTP 400). Other resources use `{ "error": { "code", "message", "param" } }`.
+Create/update use a **legacy error format** (field hashes, HTTP 400), except for 403 errors. Other resources use `{ "error": { "code", "message", "param" } }`.
 
 ## CLI
 
@@ -55,6 +57,8 @@ buzzsprout episodes list 10
 buzzsprout episodes show 10 788881
 buzzsprout episodes create 10 --title "My episode" --private
 buzzsprout episodes update 10 788881 --body '{"description":"…"}'
+buzzsprout episodes update 10 788881 --artwork-file ./cover.jpg
+buzzsprout episodes update 10 788881 --video-thumbnail-file ./poster.jpg
 buzzsprout episodes publish 10 788881
 buzzsprout episodes unpublish 10 788881
 buzzsprout episode 788881 downloads today

@@ -19,7 +19,7 @@ Mid-roll timestamps on **processed** episode audio. Returns `422` / `code: "unpr
 - `PATCH /api/:podcast_id/episodes/:episode_id/insertion_points/:id`
 - `DELETE /api/:podcast_id/episodes/:episode_id/insertion_points/:id` → `204`
 
-Omitting both `timestamp` and `seconds` on create → `422` / `param: "seconds"`. New points default to `eligible: true`.
+Omitting both `timestamp` and `seconds` on create → `422` / `param: "seconds"`. `eligible` defaults to `true` on create, and on every update that doesn't send it. To move an ineligible point, send `"eligible": false` again (CLI: `--eligible false`).
 
 ## Auth headers
 

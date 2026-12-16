@@ -7,7 +7,7 @@ module Buzzsprout
       HELP_WHEN_BARE = true
       HELP_PAGE = {
         summary: 'Upload audio or video for an episode.',
-        usage: 'buzzsprout uploads <command> <episode_id> [upload_id]',
+        usage: 'buzzsprout uploads <command> <podcast_id> <episode_id> [upload_id]',
         aliases: %w[uploads upload],
         commands: [
           ['start', 'Start an upload (--file PATH)'],
@@ -18,8 +18,8 @@ module Buzzsprout
           ['--file PATH', 'Local media file (start)']
         ],
         examples: [
-          'buzzsprout uploads start 788881 --file ./episode.m4a',
-          'buzzsprout uploads complete 788881 UPLOAD_ID'
+          'buzzsprout uploads start 10 788881 --file ./episode.m4a',
+          'buzzsprout uploads complete 10 788881 UPLOAD_ID'
         ]
       }.freeze
 
