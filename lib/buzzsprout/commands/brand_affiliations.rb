@@ -79,14 +79,22 @@ module Buzzsprout
         artwork = image_part(@options.file, label: 'Artwork')
         raise 'Artwork must be 100 bytes to 15 MB.' unless ARTWORK_BYTES.cover?(artwork[:data].bytesize)
 
+        previous_url = method == :patch ? current_artwork_url(path) : nil
         data = client.public_send(method, path, multipart: body.merge('artwork' => artwork))
-        warn_missing_artwork(data)
+        warn_missing_artwork(data, previous_url)
         data
       end
 
+      def current_artwork_url(path)
+        current = client.get(path)
+        current['artwork_url'] if current.is_a?(Hash)
+      end
+
       # The API saves the affiliation even when it rejects the image, and reports no error.
-      def warn_missing_artwork(data)
-        return unless data.is_a?(Hash) && data.key?('artwork_url') && data['artwork_url'].nil?
+      # A rejected replacement keeps the old image, so an unchanged URL means it wasn't attached.
+      def warn_missing_artwork(data, previous_url = nil)
+        return unless data.is_a?(Hash) && data.key?('artwork_url')
+        return unless data['artwork_url'].nil? || data['artwork_url'] == previous_url
 
         @err.puts 'Warning: the API saved the brand affiliation but did not attach the artwork. ' \
                   'Check that the file is a valid PNG, JPEG, GIF, or WebP image.'

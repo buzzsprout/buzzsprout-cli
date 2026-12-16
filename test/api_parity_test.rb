@@ -63,6 +63,7 @@ class APIParityTest < Buzzsprout::Test
       Buzzsprout::Config.save(api_token: 'ok', default_podcast_id: 10)
       api = FakeApi.new(
         ['POST', '/api/10/brand_affiliations'] => { status: 201, body: { id: 5, artwork_url: 'https://example.com/a.png' } },
+        ['GET', '/api/10/brand_affiliations/5'] => { status: 200, body: { id: 5, artwork_url: 'https://example.com/old.png' } },
         ['PATCH', '/api/10/brand_affiliations/5'] => { status: 200, body: { id: 5, artwork_url: 'https://example.com/a.png' } }
       )
       ENV['BUZZSPROUT_API_BASE'] = api.base
@@ -74,8 +75,9 @@ class APIParityTest < Buzzsprout::Test
           assert_equal 0, status, err
           status, _, err = run_cli(['brand-affiliations', 'update', '10', '5', '--file', file])
           assert_equal 0, status, err
+          refute_match(/did not attach the artwork/, err)
         end
-        api.requests.each do |request|
+        api.requests.reject { |request| request[:method] == 'GET' }.each do |request|
           assert_match(%r{multipart/form-data}, request[:content_type])
           assert_includes request[:body], 'name="artwork"; filename="logo.png"'
           assert_includes request[:body], 'Content-Type: image/png'
@@ -239,6 +241,28 @@ class APIParityTest < Buzzsprout::Test
           status, out, err = run_cli(['brand-affiliations', 'create', '10', '--headline', 'Acme', '--file', file])
           assert_equal 0, status, err
           assert_match(/Created brand affiliation 5/, out)
+          assert_match(/did not attach the artwork/, err)
+        end
+      ensure
+        api.shutdown
+      end
+    end
+  end
+
+  def test_brand_affiliation_warns_when_replacement_artwork_was_not_attached
+    with_config do
+      Buzzsprout::Config.save(api_token: 'ok', default_podcast_id: 10)
+      api = FakeApi.new(
+        ['GET', '/api/10/brand_affiliations/5'] => { status: 200, body: { id: 5, artwork_url: 'https://example.com/old.png' } },
+        ['PATCH', '/api/10/brand_affiliations/5'] => { status: 200, body: { id: 5, artwork_url: 'https://example.com/old.png' } }
+      )
+      ENV['BUZZSPROUT_API_BASE'] = api.base
+      begin
+        Dir.mktmpdir do |dir|
+          file = File.join(dir, 'logo.png')
+          File.binwrite(file, 'p' * 200)
+          status, _, err = run_cli(['brand-affiliations', 'update', '10', '5', '--file', file])
+          assert_equal 0, status, err
           assert_match(/did not attach the artwork/, err)
         end
       ensure
