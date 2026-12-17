@@ -4,7 +4,8 @@ require 'json'
 
 module Buzzsprout
   class Options
-    attr_reader :json, :no_animation, :dry_run, :token, :podcast_id, :body, :file, :format, :dir, :install_skills, :skip_skills
+    attr_reader :json, :no_animation, :dry_run, :token, :podcast_id, :body, :file, :format, :dir, :install_skills, :skip_skills,
+                :artwork_file, :video_thumbnail_file
 
     def initialize
       @json = false
@@ -14,11 +15,14 @@ module Buzzsprout
       @podcast_id = nil
       @body = nil
       @file = nil
+      @artwork_file = nil
+      @video_thumbnail_file = nil
       @format = nil
       @dir = nil
       @install_skills = false
       @skip_skills = false
       @fields = {}
+      @supplied_fields = []
     end
 
     def json?
@@ -45,7 +49,10 @@ module Buzzsprout
       @fields
     end
 
+    attr_reader :supplied_fields
+
     def extract!(args)
+      note_supplied!(args, %w[--body --file --artwork-file --video-thumbnail-file --format --dir] + FIELD_FLAGS + BOOLEAN_FLAGS)
       @json = extract_flag!(args, '--json')
       @no_animation = extract_flag!(args, '--no-animation')
       @dry_run = extract_flag!(args, '--dry-run')
@@ -53,6 +60,8 @@ module Buzzsprout
       @podcast_id = extract_option!(args, '--podcast')
       @podcast_id ||= extract_option!(args, '--in')
       @file = extract_option!(args, '--file')
+      @artwork_file = extract_option!(args, '--artwork-file')
+      @video_thumbnail_file = extract_option!(args, '--video-thumbnail-file')
       @format = extract_option!(args, '--format')
       @dir = extract_option!(args, '--dir')
       @install_skills = extract_flag!(args, '--install-skills')
@@ -106,12 +115,13 @@ module Buzzsprout
     private
 
     FIELD_FLAGS = %w[
-      --title --description --author --artist --tags --name --email --role
+      --title --description --summary --author --artist --tags --name --email --role --bio
+      --audio-url
       --headline --url --guid --feed-url --value --expires-at --position
       --language --timezone --website-address --contact-email --category
       --category2 --category3 --keywords --episode-number --season-number
       --episode-type --published-at --custom-url --start-time --duration
-      --aspect-ratio --artwork --timestamp --seconds --eligible --date --page
+      --aspect-ratio --artwork-url --artwork --timestamp --seconds --eligible --date --page
       --per-page --filename --type --byte-size --transcript-format
       --contributor-id --brand-affiliation-id --text-line-1 --text-line-2
       --background-color --text-color --wave-color
@@ -138,6 +148,12 @@ module Buzzsprout
         elsif extract_flag!(args, flag)
           @fields[key] = true
         end
+      end
+    end
+
+    def note_supplied!(args, flags)
+      @supplied_fields = flags.select do |flag|
+        args.any? { |arg| arg == flag || arg.start_with?("#{flag}=") }
       end
     end
 

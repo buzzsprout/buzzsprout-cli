@@ -15,6 +15,17 @@ Directory listings for a podcast. The API has **no directory search** — `GET` 
 
 Pandora is omitted. Unlisted directories that have never been submitted have `id: null`.
 
+Statuses:
+
+- `listed`: Buzzsprout has the show's link in that directory (`url`).
+- `submitted`: the feed was sent, or is being sent, and Buzzsprout is waiting for a link.
+- `failed`: still no link 7 days after submission. Buzzsprout doesn't record why. The directory may have rejected the show, or it may still list it later. Don't resubmit; suggest contacting Buzzsprout support.
+- `unlisted`: never submitted.
+
+Overcast, Castro, Castbox, and Goodpods follow Apple Podcasts, and TrueFans follows Podcast Index: their rows change when that directory's does. YouTube can't be submitted through the API; the podcaster sets it up on the Directories page in Buzzsprout.
+
+`submit_all` submits **every** remaining one-click directory. It can't pick directories, so `buzzsprout listings submit-all` rejects extra arguments such as `Spotify`. It includes Amazon Music and iHeartRadio, and submitting to them means accepting their terms. Confirm with the user that they want all of them and agree to those terms before running it; to submit just one, send them to the Directories page.
+
 ## Endpoints
 
 - `GET /api/:podcast_id/listings`

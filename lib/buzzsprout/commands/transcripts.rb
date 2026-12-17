@@ -7,18 +7,18 @@ module Buzzsprout
       HELP_WHEN_BARE = true
       HELP_PAGE = {
         summary: 'Show, upload, or replace episode transcripts.',
-        usage: 'buzzsprout transcripts <command> <episode_id>',
+        usage: 'buzzsprout transcripts <command> <podcast_id> <episode_id>',
         aliases: %w[transcripts],
         commands: [
-          ['show', 'Show the custom transcript'],
-          ['upload', 'Upload a custom transcript (--file)'],
-          ['delete', 'Delete the custom transcript'],
+          ['show', 'Show the public transcript (custom if there is one, else the automatic one)'],
+          ['upload', 'Upload a custom transcript, replacing any other custom one (--file)'],
+          ['delete', 'Delete every custom transcript (the automatic one stays)'],
           ['high-fidelity', 'Show the high-fidelity transcript'],
           ['replace-high-fidelity', 'Replace high-fidelity segments (--body)']
         ],
         examples: [
-          'buzzsprout transcripts show 788881',
-          'buzzsprout transcripts upload 788881 --file ./show.srt'
+          'buzzsprout transcripts show 10 788881',
+          'buzzsprout transcripts upload 10 788881 --file ./show.srt'
         ]
       }.freeze
 

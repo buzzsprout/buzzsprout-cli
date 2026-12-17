@@ -6,7 +6,7 @@ module Buzzsprout
       USAGE = 'buzzsprout contributors [command] [flags]'
       HELP_PAGE = {
         summary: 'Manage podcast contributors.',
-        usage: 'buzzsprout contributors <command> [id]',
+        usage: 'buzzsprout contributors <command> [podcast_id] [id]',
         aliases: %w[contributors],
         commands: [
           ['list', 'List contributors (default)'],
@@ -20,7 +20,7 @@ module Buzzsprout
         examples: [
           'buzzsprout contributors',
           'buzzsprout contributors create --name "Jane Doe" --role host --file ./headshot.jpg',
-          'buzzsprout contributors update 123 --file ./headshot.png'
+          'buzzsprout contributors update 10 123 --file ./headshot.png'
         ]
       }.freeze
 

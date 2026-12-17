@@ -17,7 +17,8 @@ module Buzzsprout
           ['<directory>', 'One directory: name, status, and url'],
           ['<directory> url', "Print that directory's URL"],
           ['<directory> status', 'Print listed / submitted / unlisted / failed'],
-          ['submit-all', 'Submit remaining one-click directories']
+          ['submit-all', 'Submit every remaining one-click directory (it cannot pick directories). ' \
+                         'Includes Amazon Music and iHeartRadio, which means accepting their terms']
         ],
         examples: [
           'buzzsprout listings',
@@ -59,6 +60,8 @@ module Buzzsprout
         end
 
         data = client.get("/#{podcast_id}/listings")
+        return 0 if data.nil? && @options.dry_run?
+
         listing = find_listing!(Array(data), query)
         output(listing) do
           if field
@@ -80,7 +83,17 @@ module Buzzsprout
       end
 
       def submit_all
+        unless @options.supplied_fields.empty?
+          raise "submit-all sends no fields; the API can't choose directories. " \
+                "Remove #{@options.supplied_fields.join(', ')}, or submit one directory in Buzzsprout on the Directories page."
+        end
+
         podcast_id = listing_podcast_id!
+        unless @args.empty?
+          raise "submit-all submits every remaining one-click directory; the API can't choose directories. " \
+                "Remove #{@args.join(' ').inspect}, or submit one directory in Buzzsprout on the Directories page."
+        end
+
         data = client.post("/#{podcast_id}/listings/submit_all")
         output(data) { @io.puts "Submitted remaining one-click directories for podcast #{podcast_id}" }
         0

@@ -7,15 +7,15 @@ module Buzzsprout
       HELP_WHEN_BARE = true
       HELP_PAGE = {
         summary: 'List or replace episode chapters.',
-        usage: 'buzzsprout chapters <command> <episode_id>',
+        usage: 'buzzsprout chapters <command> <podcast_id> <episode_id>',
         aliases: %w[chapters],
         commands: [
           ['list', 'List chapters'],
           ['replace', 'Replace chapters (--body JSON)']
         ],
         examples: [
-          'buzzsprout chapters list 788881',
-          'buzzsprout chapters replace 788881 --body \'[{"title":"Intro","start_time":"00:00:00"}]\''
+          'buzzsprout chapters list 10 788881',
+          'buzzsprout chapters replace 10 788881 --body \'[{"title":"Intro","start_time":"00:00:00"}]\''
         ]
       }.freeze
 

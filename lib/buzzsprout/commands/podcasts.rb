@@ -11,16 +11,23 @@ module Buzzsprout
         commands: [
           ['list', 'List podcasts (default)'],
           ['show <id>', 'Show podcast details'],
-          ['update <id>', 'Update podcast metadata'],
+          ['update <id>', 'Update podcast metadata (--title, --artwork-url, …)'],
           ['use [id]', 'Save a default podcast (picker if omitted)']
         ],
         examples: [
           'buzzsprout podcasts',
           'buzzsprout podcast use',
           'buzzsprout podcast use 10',
-          'buzzsprout podcasts show 10'
+          'buzzsprout podcasts show 10',
+          'buzzsprout podcasts update 10 --artwork-url https://example.com/cover.jpg'
         ]
       }.freeze
+      FILE_FLAG_HINT = 'Podcasts take --artwork-url URL, not a file.'
+      # Fields the API's podcast update accepts. It ignores anything else without an error.
+      UPDATABLE_FIELDS = %w[
+        title description keywords author explicit language timezone website_address
+        contact_email category category2 category3 artwork_url
+      ].freeze
 
       def run
         verb, *rest = @args
@@ -69,6 +76,15 @@ module Buzzsprout
         id = shift_id!('podcast_id')
         body = @options.merge_body
         raise 'Provide fields to update (--title, --body JSON, …)' if body.empty?
+
+        ignored = body.keys - UPDATABLE_FIELDS
+        unless ignored.empty?
+          hint = ignored.include?('artwork') ? ' Use --artwork-url for podcast artwork.' : ''
+          @err.puts "Warning: the API ignores #{ignored.join(', ')} on podcasts.#{hint}"
+        end
+        if (body.keys & UPDATABLE_FIELDS).empty?
+          raise "Nothing to update. Podcast fields are: #{UPDATABLE_FIELDS.join(', ')}."
+        end
 
         podcast = client.patch("/podcasts/#{id}", body: body)
         output(podcast) { @io.puts "Updated podcast #{id}: #{podcast && podcast['title']}" }

@@ -20,7 +20,8 @@ Use the authenticated CLI with `--json`; do not inspect credentials or rediscove
 - For totals across all episodes on one date, use `buzzsprout downloads YYYY-MM-DD --json`. This returns totals without requiring individual episode requests.
 - For a date range, fetch each required date once and aggregate the results. The API has no date-range endpoint. Respect rate limits and report the dates used; don't count a missing or failed request as zero.
 - Only request individual download details when the user wants geography, apps, or devices. Use `--per-page 1000` and follow `pagination.next_page` until `has_more` is false.
-- For historical comparisons, use complete days and the podcast's timezone. Prefer explicit dates; `today` and `yesterday` are resolved using the CLI computer's date.
+- For historical comparisons, use complete days and the podcast's timezone. Prefer explicit dates: `today` and `yesterday` are resolved using the CLI computer's date, which can be a day off from the podcast's time zone.
+- Each download's date was set when it was recorded, in the podcast's time zone at that time. Changing the podcast's time zone doesn't move past dates.
 
 ## Endpoints
 

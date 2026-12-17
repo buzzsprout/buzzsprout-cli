@@ -5,8 +5,9 @@ module Buzzsprout
     class Team < Base
       USAGE = 'buzzsprout team [command] [flags]'
       HELP_PAGE = {
-        summary: 'Manage podcast team members.',
-        usage: 'buzzsprout team <command> [id]',
+        summary: 'Manage podcast team members. Needs an API token login (not the default browser login), ' \
+                 'admin or owner access, and a paid plan.',
+        usage: 'buzzsprout team <command> [podcast_id] [id]',
         aliases: %w[team],
         commands: [
           ['list', 'List team members (default)'],
@@ -15,13 +16,21 @@ module Buzzsprout
           ['delete', 'Remove a team member']
         ],
         examples: [
+          'buzzsprout login --api-token',
           'buzzsprout team',
           'buzzsprout team invite --email editor@example.com --role editor'
         ]
       }.freeze
+      OAUTH_REFUSED = 'Team commands need an API token: the API refuses browser (OAuth) logins for team management. ' \
+                      "Run 'buzzsprout login --api-token', or set BUZZSPROUT_API_TOKEN for this command."
+
+      API_VERBS = %w[list invite create update delete remove].freeze
 
       def run
         verb = @args.shift || 'list'
+        # Only API calls need the token, so `team help` and typos still print help.
+        raise OAUTH_REFUSED if API_VERBS.include?(verb) && Config.oauth? && !@options.dry_run?
+
         case verb
         when 'list' then list
         when 'invite', 'create' then invite

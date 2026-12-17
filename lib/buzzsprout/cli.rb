@@ -49,24 +49,28 @@ module Buzzsprout
         podcasts [list]
         podcast use [id]      Set the saved podcast (picker if omitted)
         podcasts show <id>
-        podcasts update <id> --title "…"
+        podcasts update <id> --title "…" [--artwork-url URL]
         episodes list [podcast_id]
         episodes show <podcast_id> <episode_id>
         episodes create <podcast_id> --title "…" [--private]
-        episodes update|publish|unpublish <podcast_id> <episode_id>
+                              [--artwork-file PATH] [--video-thumbnail-file PATH]
+        episodes update <podcast_id> <episode_id>
+                              [--artwork-file PATH] [--video-thumbnail-file PATH]
+        episodes publish|unpublish <podcast_id> <episode_id>
         episode <id> downloads today|yesterday|YYYY-MM-DD
         downloads today|yesterday|YYYY-MM-DD
+                              today/yesterday use this computer's date
         uploads start <podcast_id> <episode_id> --file PATH
         uploads complete|abort <podcast_id> <episode_id> <upload_id>
 
       More resources
-        team list|invite|update|delete <podcast_id> [id]
+        team list|invite|update|delete <podcast_id> [id]   (needs login --api-token)
         contributors list|show|create|update|delete|assign|unassign …
         brand-affiliations list|show|create|update|delete|assign|unassign …
         chapters list|replace <podcast_id> <episode_id>
         transcripts show|upload|delete|high-fidelity|replace-high-fidelity …
         listings [directory] [url|status]
-        listings submit-all
+        listings submit-all   Submits every remaining one-click directory
         podrolls list|create|update|delete <podcast_id> [id]
         feed-verifications list|create|update|delete <podcast_id> [id]
         fan-mail list|show|publish|unpublish|read|block <podcast_id> [id]
