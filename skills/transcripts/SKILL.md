@@ -12,7 +12,7 @@ Two separate resources:
 
 Uploading a custom transcript does not start Buzzsprout transcription. An upload replaces every custom transcript, including one edited in Buzzsprout. Delete removes all custom transcripts but not the high-fidelity one.
 
-Free plans can replace an uploaded transcript but can't create one: upload returns `403` / `code: "forbidden"` unless the episode already has an uploaded transcript. A JSON file that isn't a `segments` array of objects returns `422` / `code: "invalid"`.
+Free plans can replace an uploaded transcript but can't create one: upload returns `403` / `code: "forbidden"` unless the episode already has an uploaded transcript. An invalid file returns `422` / `code: "invalid"` and leaves the existing transcript in place.
 
 ## When to use
 
@@ -51,7 +51,9 @@ curl -sS -X POST "https://www.buzzsprout.com/api/PODCAST_ID/episodes/EPISODE_ID/
 
 Segments: required `start_time` (seconds) and `body`; optional `end_time`, `speaker`, `type` (`text`|`punc`). Older high-fidelity transcripts can contain legacy types such as `word` and `punctuation`; GET returns them but PUT rejects them. Map `word` → `text` and `punctuation` → `punc` (or drop `type`) before sending a transcript back.
 
-`transcript_format=json` is Descript's JSON export, not the high-fidelity array: `{"segments":[{"startTime":0.0,"endTime":3.25,"body":"Welcome.","speaker":"Host"}]}`. Times are seconds; note the camelCase keys. `speaker` is optional and other keys are ignored.
+`transcript_format=json` is Descript's JSON export, not the high-fidelity array: `{"segments":[{"startTime":0.0,"endTime":3.25,"body":"Welcome.","speaker":"Host"}]}`. Times are seconds; note the camelCase keys. `speaker` is optional and other keys are ignored. `segments` must be a nonempty array, and every segment needs a finite, nonnegative numeric `startTime` and a nonblank string `body`. Otherwise the upload returns `422` and the existing transcript is kept.
+
+In an SRT file, a negative cue start, written with a leading minus (`-00:00:01,000`) or as `00:00:00,-12`, becomes `0`; later cues keep their times and are not shifted. A negative end time is rejected with `422`.
 
 ## CLI
 

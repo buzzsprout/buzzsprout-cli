@@ -22,6 +22,7 @@ module Buzzsprout
       @install_skills = false
       @skip_skills = false
       @fields = {}
+      @supplied_fields = []
     end
 
     def json?
@@ -48,7 +49,10 @@ module Buzzsprout
       @fields
     end
 
+    attr_reader :supplied_fields
+
     def extract!(args)
+      note_supplied!(args, %w[--body --file --artwork-file --video-thumbnail-file --format --dir] + FIELD_FLAGS + BOOLEAN_FLAGS)
       @json = extract_flag!(args, '--json')
       @no_animation = extract_flag!(args, '--no-animation')
       @dry_run = extract_flag!(args, '--dry-run')
@@ -144,6 +148,12 @@ module Buzzsprout
         elsif extract_flag!(args, flag)
           @fields[key] = true
         end
+      end
+    end
+
+    def note_supplied!(args, flags)
+      @supplied_fields = flags.select do |flag|
+        args.any? { |arg| arg == flag || arg.start_with?("#{flag}=") }
       end
     end
 

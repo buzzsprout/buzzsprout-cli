@@ -27,6 +27,11 @@ module Buzzsprout
           'buzzsprout episode 788881 downloads today'
         ]
       }.freeze
+      WRITABLE_FIELDS = %w[
+        title description artist tags published_at artwork summary season_number episode_number
+        episode_type explicit private audio_url artwork_url custom_url premium
+        audio_file artwork_file email_user_after_audio_processed
+      ].freeze
 
       def run
         verb = @args.shift
@@ -89,6 +94,7 @@ module Buzzsprout
         body = @options.merge_body
         raise 'title is required (use --title or --body)' if body['title'].to_s.empty?
 
+        warn_ignored_fields(body)
         episode = write_episode(:post, "/#{podcast_id}/episodes", body)
         output(episode) { @io.puts "Created episode #{episode && episode['id']}: #{episode && episode['title']}" }
         0
@@ -100,6 +106,11 @@ module Buzzsprout
         body = @options.merge_body
         raise 'Provide fields to update (--title, --body JSON, …)' if body.empty? && !episode_files?
 
+        warn_ignored_fields(body)
+        if (body.keys & WRITABLE_FIELDS).empty? && !episode_files?
+          raise "Nothing to update. Episode fields are: #{WRITABLE_FIELDS.join(', ')}."
+        end
+
         episode = write_episode(:patch, "/#{podcast_id}/episodes/#{episode_id}", body)
         output(episode) { @io.puts "Updated episode #{episode_id}" }
         0
@@ -108,6 +119,11 @@ module Buzzsprout
       # Only create and update send the files; every other verb refuses them.
       def reads_episode_files?
         %w[create update].include?(@args.first)
+      end
+
+      def warn_ignored_fields(body)
+        ignored = body.keys - WRITABLE_FIELDS
+        @err.puts "Warning: the API ignores #{ignored.join(', ')} on episodes." unless ignored.empty?
       end
 
       def episode_files?

@@ -30,9 +30,56 @@ class APIParityTest < Buzzsprout::Test
         assert_equal 1, status
         assert_match(/can't choose directories/, err)
         assert_empty api.requests
+
+        [
+          [%w[submit --name=Spotify], '--name'],
+          [%w[submit-all --body {}], '--body'],
+          [%w[submit_all --file x.json], '--file'],
+          [%w[submit --private], '--private']
+        ].each do |args, flag|
+          status, _, err = run_cli(['listings', *args])
+          assert_equal 1, status, args.join(' ')
+          assert_match(/Remove #{flag}/, err)
+        end
+        assert_empty api.requests
       ensure
         api.shutdown
       end
+    end
+  end
+
+  def test_listings_submit_keeps_podcast_selection_and_dry_run
+    dry_run_config do
+      status, _, err = run_cli(%w[listings submit-all 20 --dry-run])
+      assert_equal 0, status, err
+      assert_match(%r{POST .*/20/listings/submit_all}, err)
+
+      status, _, err = run_cli(%w[listings submit --podcast 30 --dry-run])
+      assert_equal 0, status, err
+      assert_match(%r{/30/listings/submit_all}, err)
+    end
+  end
+
+  def test_episode_writes_warn_or_refuse_ignored_fields
+    dry_run_config do |dir|
+      status, _, err = run_cli(%w[episodes update 10 7 --bio Hello --dry-run])
+      assert_equal 1, status
+      assert_match(/ignores bio on episodes/, err)
+      assert_match(/Nothing to update/, err)
+      refute_match(/PATCH/, err)
+
+      status, _, err = run_cli(['episodes', 'update', '10', '7', '--body', '{"premium":true,"summary":"S","audio_file":"signed-blob-id"}', '--dry-run'])
+      assert_equal 0, status, err
+      refute_match(/Warning/, err)
+
+      cover = File.join(dir, 'cover.jpg')
+      File.binwrite(cover, 'jpg')
+      status, _, err = run_cli(['episodes', 'update', '10', '7', '--artwork-file', cover, '--dry-run'])
+      assert_equal 0, status, err
+
+      status, _, err = run_cli(%w[episodes create 10 --title T --bio Hello --dry-run])
+      assert_equal 0, status, err
+      assert_match(/ignores bio on episodes/, err)
     end
   end
 

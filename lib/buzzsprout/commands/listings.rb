@@ -83,6 +83,11 @@ module Buzzsprout
       end
 
       def submit_all
+        unless @options.supplied_fields.empty?
+          raise "submit-all sends no fields; the API can't choose directories. " \
+                "Remove #{@options.supplied_fields.join(', ')}, or submit one directory in Buzzsprout on the Directories page."
+        end
+
         podcast_id = listing_podcast_id!
         unless @args.empty?
           raise "submit-all submits every remaining one-click directory; the API can't choose directories. " \
